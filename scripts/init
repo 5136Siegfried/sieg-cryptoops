@@ -1,0 +1,3 @@
+docker exec -it grafana grafana-cli plugins install marcusolsson-json-datasource
+docker restart grafana
+docker compose up -d
