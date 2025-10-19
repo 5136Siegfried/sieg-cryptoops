@@ -1,0 +1,1 @@
+docker logs grafana | grep provisioning

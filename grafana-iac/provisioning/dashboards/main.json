@@ -1,0 +1,170 @@
+{
+  "uid": "prom-binance",
+  "title": "Binance Prometheus Dashboard",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+  "type": "timeseries",
+  "title": "BTC/EUR Bollinger Bands (20m, 2σ)",
+  "targets": [
+    {
+      "expr": "binance_price{symbol=\"BTCEUR\"}",
+      "refId": "A",
+      "legendFormat": "BTC/EUR"
+    },
+    {
+      "expr": "avg_over_time(binance_price{symbol=\"BTCEUR\"}[20m])",
+      "refId": "B",
+      "legendFormat": "SMA(20)"
+    },
+    {
+      "expr": "avg_over_time(binance_price{symbol=\"BTCEUR\"}[20m]) + 2 * stddev_over_time(binance_price{symbol=\"BTCEUR\"}[20m])",
+      "refId": "C",
+      "legendFormat": "Upper Band"
+    },
+    {
+      "expr": "avg_over_time(binance_price{symbol=\"BTCEUR\"}[20m]) - 2 * stddev_over_time(binance_price{symbol=\"BTCEUR\"}[20m])",
+      "refId": "D",
+      "legendFormat": "Lower Band"
+    }
+  ],
+  "fieldConfig": {
+    "defaults": {
+      "unit": "currencyEUR",
+      "color": { "mode": "palette-classic" },
+      "custom": {
+        "drawStyle": "line",
+        "lineWidth": 2,
+        "fillOpacity": 10,
+        "showPoints": "never",
+        "spanNulls": true
+      }
+    }
+  },
+  "gridPos": { "h": 10, "w": 24, "x": 0, "y": 20 }
+},
+    {
+      "type": "timeseries",
+      "title": "BTC/EUR Price",
+      "targets": [
+        {
+          "expr": "binance_price{symbol=\"BTCEUR\"}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "type": "timeseries",
+      "title": "ETH/EUR Price",
+      "targets": [
+        {
+          "expr": "binance_price{symbol=\"ETHEUR\"}",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 }
+    },
+    {
+      "type": "stat",
+      "title": "BTC Volume 24h",
+      "targets": [
+        {
+          "expr": "binance_volume_24h{symbol=\"BTCEUR\"}",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 500 },
+              { "color": "red", "value": 1000 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "orientation": "horizontal",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "gridPos": { "h": 4, "w": 12, "x": 0, "y": 16 }
+    },
+    {
+      "type": "stat",
+      "title": "ETH Volume 24h",
+      "targets": [
+        {
+          "expr": "binance_volume_24h{symbol=\"ETHEUR\"}",
+          "refId": "D"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 500 },
+              { "color": "red", "value": 1000 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "orientation": "horizontal",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 16 }
+    }
+  ]
+}

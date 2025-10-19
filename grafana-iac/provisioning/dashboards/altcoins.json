@@ -1,0 +1,155 @@
+{
+  "uid": "altcoin-insights",
+  "title": "Crypto Insight Dashboard",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "altcoin",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "definition": "label_values(binance_price, symbol)",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "current": { "selected": true, "text": "All", "value": ".*" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Global Market Δ1h Avg",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "avg((binance_price - avg_over_time(binance_price[1h])) / avg_over_time(binance_price[1h]) * 100)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": -2 },
+              { "color": "orange", "value": -0.1 },
+              { "color": "green", "value": 0.1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 }
+    },
+    {
+      "type": "table",
+      "title": "Altcoin Summary",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (symbol) (binance_price{symbol=~\"$altcoin\"})",
+          "refId": "A"
+        },
+        {
+          "expr": "(sum by (symbol) (binance_price{symbol=~\"$altcoin\"}) - avg_over_time(binance_price{symbol=~\"$altcoin\"}[1h])) / avg_over_time(binance_price{symbol=~\"$altcoin\"}[1h]) * 100",
+          "refId": "B"
+        },
+        {
+          "expr": "sum by (symbol) (binance_volume_24h{symbol=~\"$altcoin\"})",
+          "refId": "C"
+        },
+        {
+          "expr": "stddev_over_time(binance_price{symbol=~\"$altcoin\"}[24h]) / avg_over_time(binance_price{symbol=~\"$altcoin\"}[24h]) * 100",
+          "refId": "D"
+        }
+      ],
+      "transformations": [
+        { "id": "merge", "options": {} },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Value #A": "Price (EUR)",
+              "Value #B": "Δ1h (%)",
+              "Value #C": "Volume 24h",
+              "Value #D": "Volatility (%)"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": -2 },
+              { "color": "orange", "value": 0 },
+              { "color": "green", "value": 1 }
+            ]
+          },
+          "custom": { "displayMode": "color-text" }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Price (EUR)" },
+            "properties": [{ "id": "unit", "value": "currencyEUR" }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Volume 24h" },
+            "properties": [
+              { "id": "unit", "value": "locale" },
+              { "id": "custom.displayMode", "value": "gradient-gauge" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Volatility (%)" },
+            "properties": [{ "id": "unit", "value": "percent" }]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "footer": { "show": false },
+        "sortBy": [{ "displayName": "Δ1h (%)", "desc": true }]
+      },
+      "gridPos": { "h": 14, "w": 24, "x": 0, "y": 4 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Price Evolution",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "binance_price{symbol=~\"$altcoin\"}",
+          "refId": "A",
+          "legendFormat": "{{symbol}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "color": { "mode": "palette-classic-by-name" },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": { "showLegend": true, "placement": "bottom" },
+        "tooltip": { "mode": "multi" }
+      },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 18 }
+    }
+  ]
+}

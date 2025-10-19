@@ -1,10 +1,8 @@
+# binance.yml
 apiVersion: 1
-
 datasources:
-  - name: Binance API
-    type: marcusolsson-json-datasource
-    access: proxy
+  - name: Binance
+    type: json
     url: https://api.binance.com
-    isDefault: true
-    jsonData:
-      tlsSkipVerify: true
+    access: proxy
+    isDefault: false

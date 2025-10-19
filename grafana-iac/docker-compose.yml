@@ -1,21 +1,45 @@
-version: "3.8"
-
 services:
+  binance-exporter:
+    build: ./exporter
+    container_name: binance-exporter
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - SYMBOLS=BTCEUR,ETHEUR,ADAEUR,SOLEUR,XRPEUR,BNBEUR,DOTEUR,TRXEUR,LTEUR
+      - INTERVAL=10
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/metrics"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - binance-exporter
+
   grafana:
     image: grafana/grafana:latest
     container_name: grafana
     ports:
       - "3000:3000"
-# TODO: Secret
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
-      - GF_USERS_ALLOW_SIGN_UP=false
       - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
     volumes:
       - ./provisioning:/etc/grafana/provisioning
       - grafana-data:/var/lib/grafana
-    restart: unless-stopped
+    depends_on:
+      - prometheus
 
 volumes:
   grafana-data:

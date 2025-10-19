@@ -1,0 +1,14 @@
+# Binance Exporter configuration
+interval: 30s    # fréquence de rafraîchissement
+symbols:
+  - BTCEUR
+  - ETHEUR
+  - ADAEUR
+  - XRPEUR
+  - SOLEUR
+  - LTCEUR
+  - DOTEUR
+  - BNBEUR
+
+# facultatif : activer logs détaillés
+log_level: info
