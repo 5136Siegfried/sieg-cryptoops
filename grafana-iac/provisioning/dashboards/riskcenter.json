@@ -1,0 +1,49 @@
+{
+  "uid": "risk-center",
+  "title": "Risk Center",
+  "schemaVersion": 38,
+  "refresh": "1m",
+  "time": { "from": "now-12h", "to": "now" },
+  "panels": [
+    {
+      "type": "heatmap",
+      "title": "Volatility Heatmap (24h)",
+      "targets": [
+        {
+          "expr": "stddev_over_time(binance_price[24h]) / avg_over_time(binance_price[24h]) * 100",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent" } },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "type": "table",
+      "title": "Anomalies > ±5% (1h)",
+      "targets": [
+        {
+          "expr": "binance_price - avg_over_time(binance_price[1h])",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": { "include": ["symbol", "Value"] }
+        }
+      ],
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 8 }
+    },
+    {
+      "type": "stat",
+      "title": "Number of Assets with Volatility > 10%",
+      "targets": [
+        {
+          "expr": "count(stddev_over_time(binance_price[24h]) / avg_over_time(binance_price[24h]) * 100 > 10)",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 18 }
+    }
+  ]
+}

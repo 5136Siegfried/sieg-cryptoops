@@ -1,0 +1,45 @@
+{
+  "uid": "portfolio-overview",
+  "title": "Portfolio Overview",
+  "schemaVersion": 38,
+  "refresh": "1m",
+  "time": { "from": "now-24h", "to": "now" },
+  "panels": [
+    {
+      "type": "piechart",
+      "title": "Asset Distribution",
+      "targets": [
+        {
+          "expr": "sum by (symbol) (binance_volume_24h)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 }
+    },
+    {
+      "type": "stat",
+      "title": "Total Market Value (EUR)",
+      "targets": [
+        { "expr": "sum(binance_price)", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyEUR" } },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Portfolio Trend",
+      "targets": [
+        { "expr": "sum by (symbol) (binance_price)", "refId": "A", "legendFormat": "{{symbol}}" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "color": { "mode": "palette-classic-by-name" },
+          "custom": { "drawStyle": "line", "fillOpacity": 20 }
+        }
+      },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 8 }
+    }
+  ]
+}

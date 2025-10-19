@@ -1,0 +1,6 @@
+grafana_admin_user = "sieg"
+grafana_admin_password = "mot_de_passe_ultra_solide"
+binance_api_key = "xxxxxxxxxxxx"
+binance_api_secret = "xxxxxxxxxxxx"
+environment = "dev"
+region = "eu-west-3"

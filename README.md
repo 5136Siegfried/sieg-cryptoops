@@ -1,6 +1,7 @@
 ---
 
-# 🛠️ CryptoOps — Observabilité Crypto DevOps Stack
+# 🛠️ CryptoOps — Observabilité Crypto DevOps Stack Licence GPL v3
+
 
 ## 🚀 Présentation
 

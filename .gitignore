@@ -1,0 +1,17 @@
+# Environment and credentials
+.env
+*.key
+*.pem
+
+# Docker
+*.log
+*.pid
+*.sock
+
+# Grafana
+grafana.db
+provisioning/datasources/*.bak
+
+# System
+.DS_Store
+__pycache__/

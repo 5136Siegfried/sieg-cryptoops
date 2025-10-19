@@ -1,0 +1,58 @@
+{
+  "uid": "market-overview",
+  "title": "Market Overview",
+  "schemaVersion": 38,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Global Δ1h Average",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "avg((binance_price - avg_over_time(binance_price[1h])) / avg_over_time(binance_price[1h]) * 100)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": -2 },
+              { "color": "orange", "value": 0 },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 }
+    },
+    {
+      "type": "bargauge",
+      "title": "Top Movers (Δ1h)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sort_desc((binance_price - avg_over_time(binance_price[1h])) / avg_over_time(binance_price[1h]) * 100)",
+          "refId": "A"
+        }
+      ],
+      "options": { "orientation": "horizontal", "displayMode": "gradient" },
+      "gridPos": { "h": 8, "w": 12, "x": 6, "y": 0 }
+    },
+    {
+      "type": "timeseries",
+      "title": "BTC vs ETH (Dominance)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "binance_price{symbol=\"BTCEUR\"}", "refId": "A", "legendFormat": "BTC" },
+        { "expr": "binance_price{symbol=\"ETHEUR\"}", "refId": "B", "legendFormat": "ETH" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyEUR" } },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 }
+    }
+  ]
+}
